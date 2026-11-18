@@ -4,6 +4,9 @@ class Apartment {
   final String status;
   final String? interests;
   final String? job;
+  final String? foodPreferences;
+  final String foodSubscriptionStatus;
+  final String? foodSubscriptionFrequency;
 
   Map<String, dynamic> toMap() {
     return {
@@ -12,6 +15,9 @@ class Apartment {
       "status": status,
       "interests": interests,
       "job": job,
+      "foodPreferences": foodPreferences,
+      "foodSubscriptionStatus": foodSubscriptionStatus,
+      "foodSubscriptionFrequency": foodSubscriptionFrequency,
     };
   }
 
@@ -22,6 +28,10 @@ class Apartment {
       status: data["status"] as String,
       interests: data["interests"] as String?,
       job: data["job"] as String?,
+      foodPreferences: data["foodPreferences"] as String?,
+      foodSubscriptionFrequency: data["foodSubscriptionFrequency"] as String?,
+      foodSubscriptionStatus:
+          data["foodSubscriptionStatus"] as String? ?? "no_answer",
     );
   }
 
@@ -31,5 +41,8 @@ class Apartment {
     required this.status,
     this.interests,
     this.job,
+    this.foodPreferences,
+    this.foodSubscriptionStatus = "no_answer",
+    this.foodSubscriptionFrequency,
   });
 }

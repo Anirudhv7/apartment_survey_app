@@ -88,7 +88,7 @@ class _SurveyScreenState extends State<SurveyScreen> {
                       return apartment.status == selectedFilter.value;
                     }).toList();
                   }
-                  if (selectedBlock != "all") {
+                  if (selectedBlock.value != "all") {
                     filteredApartments = filteredApartments.where((
                       apartment,
                     ) {
@@ -133,7 +133,6 @@ class _SurveyScreenState extends State<SurveyScreen> {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              // Survey response
                               Text(
                                 displayStatus,
                                 style: TextStyle(
@@ -142,10 +141,9 @@ class _SurveyScreenState extends State<SurveyScreen> {
                                 ),
                               ),
 
-                              // Job - displayed only if available
                               if (job.isNotEmpty)
                                 Padding(
-                                  padding: const EdgeInsets.only(top: 4),
+                                  padding: EdgeInsets.only(top: 4),
                                   child: Text(
                                     "Job: $job",
                                     maxLines: 1,
@@ -153,12 +151,34 @@ class _SurveyScreenState extends State<SurveyScreen> {
                                   ),
                                 ),
 
-                              // Interests - displayed only if available
                               if (interests.isNotEmpty)
                                 Padding(
-                                  padding: const EdgeInsets.only(top: 4),
+                                  padding: EdgeInsets.only(top: 4),
                                   child: Text(
                                     "Interests: $interests",
+                                    maxLines: 2,
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                ),
+
+                              if (apartment.foodPreferences?.isNotEmpty ??
+                                  false)
+                                Padding(
+                                  padding: EdgeInsets.only(top: 4),
+                                  child: Text(
+                                    "Food Preferences: ${apartment.foodPreferences}",
+                                    maxLines: 2,
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                ),
+
+                              if (apartment.foodSubscriptionStatus ==
+                                      "interested" &&
+                                  apartment.foodSubscriptionFrequency != null)
+                                Padding(
+                                  padding: EdgeInsets.only(top: 4),
+                                  child: Text(
+                                    "Food Subscription: ${apartment.foodSubscriptionFrequency![0].toUpperCase()}${apartment.foodSubscriptionFrequency!.substring(1)}",
                                     maxLines: 2,
                                     overflow: TextOverflow.ellipsis,
                                   ),
@@ -238,40 +258,46 @@ class _SurveyScreenState extends State<SurveyScreen> {
                           onTap: () async {
                             Apartment selectedApartment =
                                 filteredApartments[index];
-                            Apartment? updatedApartment =
-                                await showModalBottomSheet<Apartment>(
-                                  context: context,
-                                  showDragHandle: true,
-                                  isScrollControlled: true,
-                                  builder: (BuildContext sheetContext) {
-                                    return SafeArea(
-                                      child: Padding(
-                                        padding: EdgeInsetsGeometry.all(24),
-                                        child: ApartmentForm(
-                                          initialApartment: selectedApartment,
-                                        ),
-                                      ),
-                                    );
-                                  },
-                                );
-                            if (updatedApartment != null && mounted) {
-                              try {
-                                await apartmentServices.updateApartment(
-                                  selectedApartment,
-                                  updatedApartment,
-                                );
-                              } catch (e) {
-                                if (mounted == true) {
-                                  ScaffoldMessenger.of(context).showSnackBar(
-                                    SnackBar(
-                                      content: Text(
-                                        "Unable to update apartment. Please try again.",
-                                      ),
+                            // Apartment? updatedApartment =
+                            await showModalBottomSheet<Apartment>(
+                              context: context,
+                              showDragHandle: true,
+                              isScrollControlled: true,
+                              builder: (BuildContext sheetContext) {
+                                return SafeArea(
+                                  child: Padding(
+                                    padding: EdgeInsetsGeometry.all(24),
+                                    child: ApartmentForm(
+                                      onSave: (apartment) async {
+                                        await apartmentServices.updateApartment(
+                                          selectedApartment,
+                                          apartment,
+                                        );
+                                      },
+                                      initialApartment: selectedApartment,
                                     ),
-                                  );
-                                }
-                              }
-                            }
+                                  ),
+                                );
+                              },
+                            );
+                            // if (updatedApartment != null && mounted) {
+                            //   try {
+                            //     await apartmentServices.updateApartment(
+                            //       selectedApartment,
+                            //       updatedApartment,
+                            //     );
+                            //   } catch (e) {
+                            //     if (mounted == true) {
+                            //       ScaffoldMessenger.of(context).showSnackBar(
+                            //         SnackBar(
+                            //           content: Text(
+                            //             "Unable to update apartment. Please try again.",
+                            //           ),
+                            //         ),
+                            //       );
+                            //     }
+                            //   }
+                            // }
                           },
                         ),
                       );
@@ -285,45 +311,49 @@ class _SurveyScreenState extends State<SurveyScreen> {
 
         floatingActionButton: FloatingActionButton(
           onPressed: () async {
-            final Apartment? savedApartment =
-                await showModalBottomSheet<Apartment>(
-                  context: context,
-                  showDragHandle: true,
-                  isScrollControlled: true,
-                  builder: (BuildContext sheetContext) {
-                    return SafeArea(
-                      child: Padding(
-                        padding: EdgeInsetsGeometry.all(24),
-                        child: ApartmentForm(),
-                      ),
-                    );
-                  },
+            // final Apartment? savedApartment =
+            await showModalBottomSheet<Apartment>(
+              context: context,
+              showDragHandle: true,
+              isScrollControlled: true,
+              builder: (BuildContext sheetContext) {
+                return SafeArea(
+                  child: Padding(
+                    padding: EdgeInsetsGeometry.all(24),
+                    child: ApartmentForm(
+                      onSave: (apartment) async {
+                        await apartmentServices.addApartment(apartment);
+                      },
+                    ),
+                  ),
                 );
-            if (savedApartment != null && mounted) {
-              try {
-                await apartmentServices.addApartment(savedApartment);
-              } catch (e) {
-                if (mounted) {
-                  if (e is StateError) {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(
-                        content: Text(
-                          "This Apartment alredy exists",
-                        ),
-                      ),
-                    );
-                  } else {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(
-                        content: Text(
-                          "Unable to save apartment. Please try again.",
-                        ),
-                      ),
-                    );
-                  }
-                }
-              }
-            }
+              },
+            );
+            // if (savedApartment != null && mounted) {
+            //   try {
+            //     await apartmentServices.addApartment(savedApartment);
+            //   } catch (e) {
+            //     if (mounted) {
+            //       if (e is StateError) {
+            //         ScaffoldMessenger.of(context).showSnackBar(
+            //           SnackBar(
+            //             content: Text(
+            //               "This Apartment alredy exists",
+            //             ),
+            //           ),
+            //         );
+            //       } else {
+            //         ScaffoldMessenger.of(context).showSnackBar(
+            //           SnackBar(
+            //             content: Text(
+            //               "Unable to save apartment. Please try again.",
+            //             ),
+            //           ),
+            //         );
+            //       }
+            //     }
+            //   }
+            // }
           },
           child: Icon(Icons.add),
         ),
