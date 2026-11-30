@@ -7,6 +7,8 @@
       "type": "dart",
       "program": "lib/main.dart",
       "flutterMode": "debug",
+      "deviceId": "emulator-5554",
+      "preLaunchTask": "Ensure Android emulator",
       "toolArgs": ["--dart-define=USE_FIRESTORE_EMULATOR=true"]
     }
   ]

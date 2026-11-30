@@ -60,6 +60,12 @@ The smoke target refuses non-debug/non-emulator runs and verifies the demo proje
 
 ## Troubleshooting
 
+### Android window or device missing
+
+`scripts/run-local.ps1` and the VS Code **Apartment Survey - local Firestore** F5 configuration now run `scripts/ensure-android.ps1` first. It reuses a connected emulator, or starts `Flutter_API_36` in a separate visible window if absent, then waits up to 180 seconds for Android boot and Package Manager before Flutter installs the app. New starts use a cold boot to avoid loading a broken Quick Boot snapshot; installed apps and device data are retained. Firestore still needs its own terminal as described above.
+
+To start Android alone, run `./scripts/ensure-android.ps1`. If Android is connected but its window is behind VS Code or minimized, select **Android Emulator - Flutter_API_36:5554** from the Windows taskbar or Alt+Tab. A connected device does not mean its window is in front. Closing the Android window shuts down the device; the next project launch starts it again. These checks reduce startup failures but cannot prevent Windows or emulator crashes.
+
 - Connection refused: leave terminal 1 running; check 8080 is free and inspect firebase-debug.log / firestore-debug.log. Do not open public firewall ports; both emulators are on this PC.
 - Permission denied locally: use the exact local config and demo project command above; inspect requests in the Emulator UI. Do not change cloud Security Rules to fix a local connection.
 - Different device ID: use the Android ID printed by `flutter devices`.
