@@ -5,17 +5,22 @@ import 'package:apartment_survey_app/features/main_screen/presentation/widgets/d
 import 'package:flutter/material.dart';
 import 'package:apartment_survey_app/features/main_screen/application/apartment/apartment.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
+import 'package:hooks_riverpod/hooks_riverpod.dart';
 
-class SurveyScreen extends StatefulHookWidget {
-  const SurveyScreen({super.key, this.apartmentServices});
+import 'apartment_providers.dart';
 
-  final ApartmentServices? apartmentServices;
+class SurveyScreen extends StatefulHookConsumerWidget {
+  const SurveyScreen({
+    super.key,
+  });
+
+  // final ApartmentServices? apartmentServices;
 
   @override
-  State<SurveyScreen> createState() => _SurveyScreenState();
+  ConsumerState<SurveyScreen> createState() => _SurveyScreenState();
 }
 
-class _SurveyScreenState extends State<SurveyScreen> {
+class _SurveyScreenState extends ConsumerState<SurveyScreen> {
   late final ApartmentServices apartmentServices;
   // String selectedFilter = "all";
   // String selectedBlock = "all";
@@ -23,7 +28,7 @@ class _SurveyScreenState extends State<SurveyScreen> {
   @override
   void initState() {
     super.initState();
-    apartmentServices = widget.apartmentServices ?? ApartmentServices();
+    apartmentServices = ref.read(apartmentServicesProvider);
     apartmentsStream = apartmentServices.watchApartments();
   }
 
@@ -31,6 +36,9 @@ class _SurveyScreenState extends State<SurveyScreen> {
   Widget build(BuildContext context) {
     final ValueNotifier<String> selectedFilter = useState("all");
     final ValueNotifier<String> selectedBlock = useState("all");
+    final AsyncValue<List<Apartment>> apartmentsAsync = ref.watch(
+      apartmentsProvider,
+    );
     return SafeArea(
       child: Scaffold(
         appBar: AppBar(
@@ -55,36 +63,24 @@ class _SurveyScreenState extends State<SurveyScreen> {
               },
             ),
             Expanded(
-              child: StreamBuilder(
-                stream: apartmentsStream,
-                builder: (context, asyncSnapshot) {
-                  List<Apartment> filteredApartments;
-                  if (asyncSnapshot.hasError == true) {
-                    return Center(
-                      child: Text("${asyncSnapshot.error}"),
-                    );
-                  }
-                  if (asyncSnapshot.connectionState ==
-                      ConnectionState.waiting) {
-                    return Center(
-                      child: CircularProgressIndicator(),
-                    );
-                  }
-                  if (asyncSnapshot.hasData == false) {
-                    return Center(
-                      child: Text("No data available."),
-                    );
-                  }
-                  List<Apartment> firestoreApartments = asyncSnapshot.data!;
-                  if (firestoreApartments.isEmpty) {
+              child: apartmentsAsync.when(
+                loading: () {
+                  return Center(
+                    child: CircularProgressIndicator(),
+                  );
+                },
+                error: (error, stackTrace) {
+                  return Center(child: Text("Error"));
+                },
+                data: (List<Apartment> apartments) {
+                  List<Apartment> filteredApartments = apartments;
+                  if (filteredApartments.isEmpty) {
                     return Center(
                       child: Text("No Apartments Yet."),
                     );
                   }
-                  if (selectedFilter.value == "all") {
-                    filteredApartments = firestoreApartments;
-                  } else {
-                    filteredApartments = firestoreApartments.where((apartment) {
+                  if (selectedFilter.value != "all") {
+                    filteredApartments = filteredApartments.where((apartment) {
                       return apartment.status == selectedFilter.value;
                     }).toList();
                   }
@@ -95,6 +91,30 @@ class _SurveyScreenState extends State<SurveyScreen> {
                       return apartment.block == selectedBlock.value;
                     }).toList();
                   }
+
+                  // List<Apartment> filteredApartments;
+                  // if (asyncSnapshot.hasError == true) {
+                  //   return Center(
+                  //     child: Text("${asyncSnapshot.error}"),
+                  //   );
+                  // }
+                  // if (asyncSnapshot.connectionState ==
+                  //     ConnectionState.waiting) {
+                  //   return Center(
+                  //     child: CircularProgressIndicator(),
+                  //   );
+                  // }
+                  // if (asyncSnapshot.hasData == false) {
+                  //   return Center(
+                  //     child: Text("No data available."),
+                  //   );
+                  // }
+                  // List<Apartment> firestoreApartments = asyncSnapshot.data!;
+                  // if (firestoreApartments.isEmpty) {
+                  //   return Center(
+                  //     child: Text("No Apartments Yet."),
+                  //   );
+                  // }
 
                   return ListView.builder(
                     itemCount: filteredApartments.length,
@@ -237,7 +257,7 @@ class _SurveyScreenState extends State<SurveyScreen> {
                                         apartmentToDelete,
                                       );
                                     } catch (e) {
-                                      if (mounted == true) {
+                                      if (context.mounted == true) {
                                         ScaffoldMessenger.of(context)
                                             .showSnackBar(
                                               SnackBar(
