@@ -21,15 +21,17 @@ class SurveyScreen extends StatefulHookConsumerWidget {
 }
 
 class _SurveyScreenState extends ConsumerState<SurveyScreen> {
-  late final ApartmentServices apartmentServices;
+  // late final ApartmentServices apartmentServices;
   // String selectedFilter = "all";
   // String selectedBlock = "all";
-  late final Stream<List<Apartment>> apartmentsStream;
-  @override
-  void initState() {
-    super.initState();
-    apartmentServices = ref.read(apartmentServicesProvider);
-    apartmentsStream = apartmentServices.watchApartments();
+  // late final Stream<List<Apartment>> apartmentsStream;
+  // @override
+  // void initState() {
+  //   super.initState();
+  //   // apartmentsStream = apartmentServices.watchApartments();
+  // }
+  ApartmentServices get apartmentServices {
+    return ref.read(apartmentServicesProvider);
   }
 
   @override
@@ -90,6 +92,11 @@ class _SurveyScreenState extends ConsumerState<SurveyScreen> {
                     ) {
                       return apartment.block == selectedBlock.value;
                     }).toList();
+                  }
+                  if (filteredApartments.isEmpty) {
+                    return Center(
+                      child: Text("No apartments match your filters."),
+                    );
                   }
 
                   // List<Apartment> filteredApartments;
